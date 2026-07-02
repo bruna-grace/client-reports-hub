@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hub de Clientes — Bruna Grace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Tokens estilo shadcn/ui (paleta zinc, monocromática) ─── */
+    :root {
+      --bg:        #09090b;  /* background */
+      --surface:   #09090b;  /* card */
+      --surface-2: #18181b;  /* muted */
+      --border:    #27272a;  /* border */
+      --text-1:    #fafafa;  /* foreground */
+      --text-2:    #a1a1aa;  /* muted-foreground (forte) */
+      --text-3:    #71717a;  /* muted-foreground (fraco) */
+      --primary:       #fafafa;  /* primary */
+      --primary-fg:    #18181b;  /* primary-foreground */
+      --ring:      #d4d4d8;
+      --r:         10px;   /* radius */
+      --r-sm:      8px;    /* radius - 2px */
+      --r-xs:      6px;    /* radius - 4px */
+      --shadow:    0 1px 2px rgba(0,0,0,.3);
+      --shadow-md: 0 4px 16px rgba(0,0,0,.4);
+    }
+
+    body.light {
+      --bg:        #ffffff;
+      --surface:   #ffffff;
+      --surface-2: #f4f4f5;
+      --border:    #e4e4e7;
+      --text-1:    #09090b;
+      --text-2:    #52525b;
+      --text-3:    #a1a1aa;
+      --primary:       #18181b;
+      --primary-fg:    #fafafa;
+      --ring:      #a1a1aa;
+      --shadow:    0 1px 2px rgba(0,0,0,.04);
+      --shadow-md: 0 4px 16px rgba(0,0,0,.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body { transition: background .2s, color .2s; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-1);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Topbar ─── */
+    .topbar {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      backdrop-filter: blur(12px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 30px; height: 30px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xs);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      filter: grayscale(1);
+    }
+    .brand-name { font-size: 14px; font-weight: 600; letter-spacing: -.3px; }
+    .brand-sub  { font-size: 11px; color: var(--text-3); font-weight: 400; }
+
+    .topbar-right { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 14px; }
+    .topbar-right strong { color: var(--text-2); font-weight: 500; }
+
+    .theme-toggle {
+      width: 32px; height: 32px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--r-xs);
+      display: grid; place-items: center;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-2);
+      transition: background .15s, border-color .15s;
+    }
+    .theme-toggle:hover { background: var(--surface-2); border-color: var(--ring); }
+
+    /* ─── Main layout ─── */
+    .page { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    .page-header { margin-bottom: 32px; }
+    .page-title  { font-size: 22px; font-weight: 700; letter-spacing: -.5px; }
+    .page-sub    { font-size: 13px; color: var(--text-2); margin-top: 4px; }
+
+    /* ─── Filtro de período (estilo shadcn: Input + Button outline) ─── */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+    }
+    .filter-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .filter-field label {
+      font-size: 11px;
+      color: var(--text-3);
+      font-weight: 500;
+    }
+    .filter-field input[type="date"] {
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--text-1);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xs);
+      padding: 5px 8px;
+      height: 30px;
+      color-scheme: light dark;
+    }
+    .filter-field input[type="date"]:focus {
+      outline: none;
+      border-color: var(--ring);
+    }
+    .filter-presets { display: flex; gap: 6px; }
+    .btn-filter {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-2);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--r-xs);
+      padding: 6px 10px;
+      height: 30px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    .btn-filter:hover { background: var(--surface-2); border-color: var(--ring); color: var(--text-1); }
+    .btn-filter.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+    .filter-status {
+      font-size: 11px;
+      color: var(--text-3);
+      margin-left: auto;
+      font-style: italic;
+    }
+    @media (max-width: 760px) {
+      .filter-bar { flex-direction: column; align-items: stretch; }
+      .filter-status { margin-left: 0; }
+    }
+
+    /* ─── Resumo consolidado ─── */
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      transition: border-color .15s;
+    }
+    .summary-card:hover { border-color: var(--ring); }
+    .summary-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      filter: grayscale(1);
+      opacity: .8;
+    }
+    .summary-value {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -.8px;
+      color: var(--text-1);
+      margin: 10px 0 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-value.loading { font-size: 14px; font-weight: 400; color: var(--text-3); }
+    .summary-sub { font-size: 11px; color: var(--text-3); }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      margin-bottom: 14px;
+    }
+
+    /* ─── Grid de clientes ─── */
+    .clients-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    /* ─── Card ─── */
+    .client-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: border-color .2s;
+      position: relative;
+    }
+    .client-card:hover { border-color: var(--ring); }
+
+    .client-card.inactive { opacity: .65; }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .client-info { display: flex; flex-direction: column; gap: 3px; }
+    .client-name { font-size: 15px; font-weight: 600; letter-spacing: -.3px; }
+    .client-site { font-size: 11px; color: var(--text-3); text-decoration: none; }
+    .client-site:hover { color: var(--text-2); }
+
+    /* ─── Badge (estilo shadcn: default = primary sólido, outline = só borda) ─── */
+    .badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      letter-spacing: .2px;
+    }
+    .badge-active  { background: var(--primary); color: var(--primary-fg); border: 1px solid var(--primary); }
+    .badge-pending { background: transparent; color: var(--text-3); border: 1px solid var(--border); }
+
+    /* ─── Métricas ─── */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .metric {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 10px 12px;
+    }
+
+    .metric-icon-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .metric-icon  { font-size: 13px; line-height: 1; filter: grayscale(1); opacity: .75; }
+    .metric-label { font-size: 10px; color: var(--text-3); font-weight: 500; text-transform: uppercase; letter-spacing: .5px; }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -.5px;
+      color: var(--text-1);
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-value.loading { color: var(--text-3); font-size: 14px; font-weight: 400; }
+    .metric-value.error   { color: var(--text-3); font-size: 12px; font-weight: 400; font-style: italic; }
+
+    .metric-sub {
+      font-size: 10px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    /* ─── Placeholder para clientes sem dados ─── */
+    .pending-placeholder {
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: var(--r-sm);
+      padding: 18px;
+      text-align: center;
+      color: var(--text-3);
+      font-size: 12px;
+    }
+    .pending-placeholder span { font-size: 18px; display: block; margin-bottom: 6px; filter: grayscale(1); opacity: .6; }
+
+    /* ─── Footer do card ─── */
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .canais-list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .canal-chip {
+      font-size: 10px;
+      color: var(--text-3);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 6px;
+    }
+
+    /* ─── Botão estilo shadcn (variant="outline", size="sm") ─── */
+    .btn-dashboard {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-1);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--r-xs);
+      padding: 5px 10px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background .15s, border-color .15s;
+    }
+    .btn-dashboard:hover { background: var(--surface-2); border-color: var(--ring); }
+    .btn-dashboard.disabled {
+      opacity: .4;
+      pointer-events: none;
+      cursor: default;
+    }
+
+    /* ─── Rodapé da página ─── */
+    .page-footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 860px) {
+      .summary-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .topbar { padding: 0 16px; }
+      .page   { padding: 24px 16px 60px; }
+      .clients-grid { grid-template-columns: 1fr; }
+      .summary-bar { grid-template-columns: repeat(2, 1fr); }
+      .page-footer { flex-direction: column; gap: 8px; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body class="light">
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">🎯</div>
+    <div>
+      <div class="brand-name">Bruna Grace</div>
+      <div class="brand-sub">Hub de Clientes</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span>Atualizado em <strong id="last-update">—</strong></span>
+    <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Alternar tema" aria-label="Alternar tema">🌙</button>
+  </div>
+</header>
+
+<main class="page">
+  <div class="page-header">
+    <h1 class="page-title">Visão Geral</h1>
+    <p class="page-sub">Performance digital consolidada da carteira · seguidores atuais e desempenho do período registrado</p>
+  </div>
+
+  <!-- Filtro de período -->
+  <div class="filter-bar">
+    <div class="filter-field">
+      <label for="filterFrom">De</label>
+      <input type="date" id="filterFrom" />
+    </div>
+    <div class="filter-field">
+      <label for="filterTo">até</label>
+      <input type="date" id="filterTo" />
+    </div>
+    <div class="filter-presets">
+      <button class="btn-filter" data-days="7">Últimos 7 dias</button>
+      <button class="btn-filter" data-days="30">Últimos 30 dias</button>
+      <button class="btn-filter active" data-days="0">Tudo</button>
+    </div>
+    <span class="filter-status" id="filter-status">mostrando todo o histórico</span>
+  </div>
+
+  <!-- Resumo consolidado (todas as contas) -->
+  <div class="summary-bar" id="summary-bar">
+    <div class="summary-card">
+      <div class="summary-label">👥 Seguidores totais</div>
+      <div class="summary-value loading" id="sum-followers">—</div>
+      <div class="summary-sub">todas as redes · todos os clientes</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">📈 Seguidores no período</div>
+      <div class="summary-value loading" id="sum-newfollowers">—</div>
+      <div class="summary-sub">novos seguidores ganhos</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">📊 Alcance total</div>
+      <div class="summary-value loading" id="sum-reach">—</div>
+      <div class="summary-sub">total no período selecionado</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">👁️ Impressões no período</div>
+      <div class="summary-value loading" id="sum-impressions">—</div>
+      <div class="summary-sub">total exibido (busca + redes)</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">🔍 Cliques no Google</div>
+      <div class="summary-value loading" id="sum-clicks">—</div>
+      <div class="summary-sub">total orgânico no período</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-label">🟢 Clientes ativos</div>
+      <div class="summary-value" id="sum-active">—</div>
+      <div class="summary-sub">com dashboard ao vivo</div>
+    </div>
+  </div>
+
+  <div class="section-label">Por cliente</div>
+
+  <div class="clients-grid" id="clients-grid">
+    <!-- Cards injetados via JS -->
+  </div>
+
+  <footer class="page-footer">
+    <span>Dados puxados direto do Google Sheets · sem backend</span>
+    <span id="footer-date"></span>
+  </footer>
+</main>
+
+<script>
+/* ================================================================
+   CLIENTES
+   ================================================================ */
+const CLIENTS = [
+  {
+    name:       'Dra. Renata Ferreira',
+    site:       'renataferreira.com.br',
+    siteUrl:    'https://renataferreira.com.br/',
+    active:     true,
+    sheetId:    '1RuTUcnxjWmAkXYtCQSLRX3pLdLo6H1qsTskGdQTrTeU',
+    dashUrl:    'https://bruna-grace.github.io/renata-ferreira-dashboard/',
+    canais:     ['Instagram', 'Facebook', 'GSC', 'YouTube', 'Google Ads'],
+    metrics: [
+      { id: 'ig_seg',   icon: '📸', label: 'Seguidores IG',  sheet: 'Instagram', col: 'seguidores', agg: 'last', sub: 'atual' },
+      { id: 'fb_seg',   icon: '👍', label: 'Seguidores FB',  sheet: 'Facebook',  col: 'seguidores', agg: 'last', sub: 'atual' },
+      { id: 'gsc_cli',  icon: '🔍', label: 'Cliques GSC',    sheet: 'GSC',       col: 'cliques',    agg: 'sum',  sub: 'total no período' },
+      { id: 'yt_ins',   icon: '▶️', label: 'Inscritos YT',   sheet: 'YouTube',   col: 'inscritos',  agg: 'last', sub: 'atual' },
+    ],
+  },
+  {
+    name:       'Lara Cerqueira',
+    site:       'laragabrielanut.com.br',
+    active:     true,
+    sheetId:    '1CFAtdLYQOw6ANV3ivIvEsZfcHhztPQ0-XBr3jIfl700',
+    dashUrl:    'https://bruna-grace.github.io/lara-cerqueira-dashboard/',
+    canais:     ['Instagram', 'Facebook'],
+    metrics: [
+      { id: 'lc_ig_seg',  icon: '📸', label: 'Seguidores IG',   sheet: 'Instagram', col: 'seguidores',       agg: 'last', sub: 'atual' },
+      { id: 'lc_ig_alc',  icon: '📊', label: 'Alcance total',  sheet: 'Instagram', col: 'alcance',          agg: 'sum',  sub: 'total no período' },
+      { id: 'lc_ig_del',  icon: '📈', label: 'Novos seguidores',sheet: 'Instagram', col: 'delta_seguidores', agg: 'sum',  sub: 'total no período' },
+      { id: 'lc_fb_seg',  icon: '👍', label: 'Seguidores FB',   sheet: 'Facebook',  col: 'seguidores',       agg: 'last', sub: 'atual' },
+    ],
+  },
+  {
+    name:       'Thais Dakini',
+    site:       '—',
+    active:     true,
+    sheetId:    '1VBSdIGbwqlUbLNwkMEd4y6AyM5Mm6GJIpDQLH_ValYo',
+    dashUrl:    'https://bruna-grace.github.io/thais-dakini-dashboard/',
+    canais:     ['Instagram', 'Facebook', 'GSC'],
+    metrics: [
+      { id: 'td_ig_seg',  icon: '📸', label: 'Seguidores IG',  sheet: 'instagram', col: 'seguidores', agg: 'last', sub: 'atual' },
+      { id: 'td_fb_seg',  icon: '👍', label: 'Seguidores FB',  sheet: 'facebook',  col: 'seguidores', agg: 'last', sub: 'atual' },
+      { id: 'td_gsc_cli', icon: '🔍', label: 'Cliques GSC',    sheet: 'GSC',       col: 'cliques',    agg: 'sum',  sub: 'total no período' },
+      { id: 'td_ig_alc',  icon: '📊', label: 'Alcance total', sheet: 'instagram', col: 'alcance',    agg: 'sum',  sub: 'total no período' },
+    ],
+  },
+  {
+    name:       'Bruna Grace',
+    site:       '—',
+    active:     true,
+    sheetId:    '1o5jXDsCLcqmTVpLZI0h9rSIlV2P6gXjNdb0wA5Hrwjk',
+    dashUrl:    'https://bruna-grace.github.io/bruna-grace-dashboard/',
+    canais:     ['Instagram', 'Facebook'],
+    metrics: [
+      { id: 'bg_ig_seg',  icon: '📸', label: 'Seguidores IG',   sheet: 'instagram', col: 'seguidores',       agg: 'last', sub: 'atual' },
+      { id: 'bg_ig_alc',  icon: '📊', label: 'Alcance total',  sheet: 'instagram', col: 'alcance',          agg: 'sum',  sub: 'total no período' },
+      { id: 'bg_ig_del',  icon: '📈', label: 'Novos seguidores',sheet: 'instagram', col: 'delta_seguidores', agg: 'sum',  sub: 'total no período' },
+      { id: 'bg_fb_seg',  icon: '👍', label: 'Seguidores FB',   sheet: 'facebook',  col: 'seguidores',       agg: 'last', sub: 'atual' },
+    ],
+  },
+  {
+    name:    'Awaken Studio',
+    site:    '—',
+    active:  false,
+    dashUrl: null,
+    canais:  [],
+  },
+];
+
+/* ================================================================
+   HELPERS
+   ================================================================ */
+function norm(s) {
+  return String(s).trim().toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/[\s\-\/\\]+/g,'_')
+    .replace(/[^a-z0-9_]/g,'')
+    .replace(/_+/g,'_').replace(/^_|_$/g,'');
+}
+
+function toNum(v) {
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') return isNaN(v) ? null : v;
+  const s = String(v).trim()
+    .replace(/[R$\s%€]/g,'')
+    .replace(/\.(?=\d{3})/g,'')
+    .replace(',','.');
+  const n = parseFloat(s);
+  return isNaN(n) ? null : n;
+}
+
+function fmtNum(n) {
+  if (n == null) return '—';
+  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace('.',',') + 'M';
+  if (n >= 1_000)     return (n / 1_000).toFixed(1).replace('.',',') + 'k';
+  return n.toLocaleString('pt-BR');
+}
+
+/** Faz o parse de uma célula de data do gviz: "Date(y,m,d)" (tipo date)
+ *  ou texto em formato ISO (2026-05-01) ou BR (01/05/2026). */
+function parseSheetDate(v) {
+  if (v == null) return null;
+  if (typeof v === 'string' && v.startsWith('Date(')) {
+    const m = v.match(/Date\((\d+),(\d+),(\d+)/);
+    if (m) return new Date(+m[1], +m[2], +m[3]);
+  }
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return new Date(+m[1], +m[2]-1, +m[3]);
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (m) return new Date(+m[3], +m[2]-1, +m[1]);
+  return null;
+}
+
+/* ── Filtro de período global do hub (null = todo o histórico) ── */
+let DATE_RANGE = null;
+
+/* ================================================================
+   FETCH SHEET (JSONP via gviz/tq)
+   ================================================================ */
+/**
+ * Busca um valor de uma coluna de uma aba.
+ * @param agg 'last' (padrão, valor mais recente) | 'sum' (total do período) | 'max' (melhor semana)
+ *
+ * Usa headers=1 para o gviz tratar a linha 1 como cabeçalho — sem isso, o gviz
+ * devolve rótulos genéricos (A, B, C…) e a busca de coluna casa errado.
+ */
+function fetchValue(sheetId, sheetName, colAlias, agg = 'last') {
+  return new Promise((resolve) => {
+    const cb = 'gvizCb' + Date.now() + Math.floor(Math.random() * 99999);
+    let timer;
+
+    window[cb] = (resp) => {
+      clearTimeout(timer);
+      delete window[cb];
+      try { document.head.removeChild(script); } catch(_) {}
+      try {
+        const table = resp.table;
+        if (!table || !table.cols) { resolve(null); return; }
+
+        /* encontra a coluna pelo nome do cabeçalho (match exato ou contém) */
+        const colIdx = table.cols.findIndex(c => {
+          const n = norm(c.label || '');
+          return n && (n === colAlias || n.includes(colAlias));
+        });
+        if (colIdx === -1) { resolve(null); return; }
+
+        /* aplica o filtro de período (se houver), usando a coluna data_inicio.
+           linhas sem data reconhecível são mantidas (mesmo critério dos dashboards individuais) */
+        let rows = table.rows || [];
+        if (DATE_RANGE) {
+          const dateIdx = table.cols.findIndex(c => norm(c.label || '').includes('data_inicio'));
+          if (dateIdx !== -1) {
+            rows = rows.filter(r => {
+              const d = parseSheetDate(r.c[dateIdx] ? r.c[dateIdx].v : null);
+              if (!d) return true;
+              if (DATE_RANGE.from && d < DATE_RANGE.from) return false;
+              if (DATE_RANGE.to   && d > DATE_RANGE.to)   return false;
+              return true;
+            });
+          }
+        }
+
+        /* valores numéricos não-nulos da coluna */
+        const vals = rows
+          .map(r => toNum(r.c[colIdx] ? r.c[colIdx].v : null))
+          .filter(v => v != null);
+        if (!vals.length) { resolve(null); return; }
+
+        if (agg === 'sum')      resolve(vals.reduce((a, b) => a + b, 0));
+        else if (agg === 'max') resolve(Math.max(...vals));
+        else                    resolve(vals[vals.length - 1]); // 'last'
+      } catch(e) { resolve(null); }
+    };
+
+    const script = document.createElement('script');
+    timer = setTimeout(() => {
+      try { document.head.removeChild(script); } catch(_) {}
+      delete window[cb];
+      resolve(null);
+    }, 8000);
+
+    script.src = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json;responseHandler:${cb}&sheet=${encodeURIComponent(sheetName)}&headers=1`;
+    document.head.appendChild(script);
+  });
+}
+
+/* ================================================================
+   RENDER
+   ================================================================ */
+function renderCard(client) {
+  const card = document.createElement('div');
+  card.className = 'client-card' + (client.active ? '' : ' inactive');
+
+  const badgeHtml = client.active
+    ? '<span class="badge badge-active">● Ativo</span>'
+    : '<span class="badge badge-pending">A configurar</span>';
+
+  const siteHtml = client.site && client.site !== '—'
+    ? `<a class="client-site" href="${client.siteUrl}" target="_blank" rel="noopener">${client.site} ↗</a>`
+    : `<span class="client-site">${client.site}</span>`;
+
+  const btnHtml = client.dashUrl
+    ? `<a class="btn-dashboard" href="${client.dashUrl}" target="_blank" rel="noopener">Ver dashboard ↗</a>`
+    : `<span class="btn-dashboard disabled">Ver dashboard</span>`;
+
+  const canaisHtml = client.canais.length
+    ? client.canais.map(c => `<span class="canal-chip">${c}</span>`).join('')
+    : '<span class="canal-chip" style="opacity:.5">sem canais</span>';
+
+  let bodyHtml;
+  if (client.active && client.metrics) {
+    bodyHtml = `<div class="metrics-grid" id="metrics-${client.name.replace(/\s+/g,'-')}">
+      ${client.metrics.map(m => `
+        <div class="metric" id="metric-${m.id}">
+          <div class="metric-icon-label">
+            <span class="metric-icon">${m.icon}</span>
+            <span class="metric-label">${m.label}</span>
+          </div>
+          <div class="metric-value loading" id="val-${m.id}">carregando…</div>
+          ${m.sub ? `<div class="metric-sub">${m.sub}</div>` : ''}
+        </div>
+      `).join('')}
+    </div>`;
+  } else {
+    bodyHtml = `<div class="pending-placeholder">
+      <span>🔧</span>
+      Planilha e canais ainda não configurados
+    </div>`;
+  }
+
+  card.innerHTML = `
+    <div class="card-header">
+      <div class="client-info">
+        <span class="client-name">${client.name}</span>
+        ${siteHtml}
+      </div>
+      ${badgeHtml}
+    </div>
+    ${bodyHtml}
+    <div class="card-footer">
+      <div class="canais-list">${canaisHtml}</div>
+      ${btnHtml}
+    </div>
+  `;
+
+  return card;
+}
+
+async function loadClientMetrics(client) {
+  if (!client.active || !client.metrics) return;
+
+  /* volta ao estado "carregando" — importante ao reaplicar o filtro,
+     senão o valor antigo fica na tela até a nova resposta chegar */
+  client.metrics.forEach(m => {
+    const el = document.getElementById(`val-${m.id}`);
+    if (!el) return;
+    el.classList.remove('error');
+    el.classList.add('loading');
+    el.textContent = 'carregando…';
+  });
+
+  const fetches = client.metrics.map(m =>
+    fetchValue(client.sheetId, m.sheet, m.col, m.agg).then(val => ({ id: m.id, val }))
+  );
+
+  const results = await Promise.allSettled(fetches);
+
+  results.forEach(r => {
+    if (r.status !== 'fulfilled') return;
+    const { id, val } = r.value;
+    const el = document.getElementById(`val-${id}`);
+    if (!el) return;
+    el.classList.remove('loading');
+    if (val == null) {
+      el.classList.add('error');
+      el.textContent = 'sem dados';
+    } else {
+      el.textContent = fmtNum(val);
+    }
+  });
+}
+
+/* ================================================================
+   RESUMO CONSOLIDADO (soma todas as contas ativas)
+   ================================================================ */
+async function buildSummary() {
+  const active = CLIENTS.filter(c => c.active && c.sheetId && c.metrics);
+
+  ['sum-followers','sum-newfollowers','sum-reach','sum-impressions','sum-clicks'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.add('loading');
+    el.textContent = 'carregando…';
+  });
+
+  const sheetFor = (c, test, fallback) => (c.metrics.find(test) || {}).sheet || fallback;
+  const sums = { f: 0, nf: 0, r: 0, i: 0, c: 0 };
+  const add = (acc) => (v) => { if (v != null) sums[acc] += v; };
+
+  const tasks = [];
+  active.forEach(c => {
+    const canais  = (c.canais || []).map(x => x.toLowerCase());
+    const igSheet = c.metrics[0] ? c.metrics[0].sheet : 'Instagram'; // ig_seg é sempre o 1º
+
+    if (canais.includes('instagram')) {
+      tasks.push(fetchValue(c.sheetId, igSheet, 'seguidores',       'last').then(add('f')));
+      tasks.push(fetchValue(c.sheetId, igSheet, 'delta_seguidores', 'sum' ).then(add('nf')));
+      tasks.push(fetchValue(c.sheetId, igSheet, 'alcance',          'sum' ).then(add('r')));
+      tasks.push(fetchValue(c.sheetId, igSheet, 'impressoes',       'sum' ).then(add('i')));
+    }
+    if (canais.includes('facebook')) {
+      const fbSheet = sheetFor(c, m => /face/i.test(m.sheet), 'Facebook');
+      tasks.push(fetchValue(c.sheetId, fbSheet, 'seguidores',       'last').then(add('f')));
+      tasks.push(fetchValue(c.sheetId, fbSheet, 'delta_seguidores', 'sum' ).then(add('nf')));
+      tasks.push(fetchValue(c.sheetId, fbSheet, 'impressoes',       'sum' ).then(add('i')));
+    }
+    if (canais.includes('youtube')) {
+      const ytSheet = sheetFor(c, m => m.col === 'inscritos', 'YouTube');
+      tasks.push(fetchValue(c.sheetId, ytSheet, 'inscritos',      'last').then(add('f')));
+      tasks.push(fetchValue(c.sheetId, ytSheet, 'delta_inscritos','sum' ).then(add('nf')));
+      tasks.push(fetchValue(c.sheetId, ytSheet, 'impressoes',     'sum' ).then(add('i')));
+    }
+    if (canais.includes('gsc')) {
+      const gscSheet = sheetFor(c, m => m.col === 'cliques', 'GSC');
+      tasks.push(fetchValue(c.sheetId, gscSheet, 'cliques',    'sum').then(add('c')));
+      tasks.push(fetchValue(c.sheetId, gscSheet, 'impressoes', 'sum').then(add('i')));
+    }
+  });
+
+  await Promise.allSettled(tasks);
+
+  const set = (id, val) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('loading');
+    el.textContent = fmtNum(val);
+  };
+  set('sum-followers',    sums.f);
+  set('sum-newfollowers', sums.nf);
+  set('sum-reach',        sums.r);
+  set('sum-impressions',  sums.i);
+  set('sum-clicks',       sums.c);
+  document.getElementById('sum-active').textContent = active.length;
+}
+
+/* ================================================================
+   TEMA (light / dark)
+   ================================================================ */
+function applyTheme(theme) {
+  const isLight = theme === 'light';
+  document.body.classList.toggle('light', isLight);
+  const btn = document.getElementById('theme-toggle');
+  if (btn) btn.textContent = isLight ? '☀️' : '🌙';
+}
+function toggleTheme() {
+  const isLight = !document.body.classList.contains('light');
+  applyTheme(isLight ? 'light' : 'dark');
+  localStorage.setItem('hub-theme', isLight ? 'light' : 'dark');
+}
+function initTheme() {
+  /* default: light (preferência salva tem prioridade) */
+  applyTheme(localStorage.getItem('hub-theme') || 'light');
+}
+
+/* aplica o tema o quanto antes para evitar flash */
+document.addEventListener('DOMContentLoaded', initTheme);
+
+/* ================================================================
+   FILTRO DE PERÍODO
+   ================================================================ */
+function reloadAllData() {
+  CLIENTS.forEach(loadClientMetrics);
+  buildSummary();
+}
+
+function fmtDateBR(d) {
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function applyDateRange() {
+  const fromVal = document.getElementById('filterFrom').value;
+  const toVal   = document.getElementById('filterTo').value;
+
+  DATE_RANGE = (fromVal || toVal) ? {
+    from: fromVal ? new Date(fromVal + 'T00:00:00') : null,
+    to:   toVal   ? new Date(toVal   + 'T23:59:59') : null,
+  } : null;
+
+  const status = document.getElementById('filter-status');
+  if (DATE_RANGE) {
+    const fromTxt = DATE_RANGE.from ? fmtDateBR(DATE_RANGE.from) : '…';
+    const toTxt   = DATE_RANGE.to   ? fmtDateBR(DATE_RANGE.to)   : '…';
+    status.textContent = `mostrando ${fromTxt} até ${toTxt}`;
+  } else {
+    status.textContent = 'mostrando todo o histórico';
+  }
+
+  document.querySelectorAll('.btn-filter').forEach(b => b.classList.remove('active'));
+
+  reloadAllData();
+}
+
+function setPreset(days) {
+  const fromEl = document.getElementById('filterFrom');
+  const toEl   = document.getElementById('filterTo');
+
+  if (days === 0) {
+    fromEl.value = '';
+    toEl.value   = '';
+  } else {
+    const to   = new Date();
+    const from = new Date();
+    from.setDate(from.getDate() - days);
+    toEl.value   = to.toISOString().slice(0, 10);
+    fromEl.value = from.toISOString().slice(0, 10);
+  }
+  applyDateRange();
+
+  /* marca o preset clicado como ativo (apenas estado visual) */
+  document.querySelectorAll('.btn-filter').forEach(b => {
+    b.classList.toggle('active', b.dataset.days === String(days));
+  });
+}
+
+function initFilterBar() {
+  document.getElementById('filterFrom').addEventListener('change', applyDateRange);
+  document.getElementById('filterTo').addEventListener('change', applyDateRange);
+  document.querySelectorAll('.btn-filter').forEach(btn => {
+    btn.addEventListener('click', () => setPreset(Number(btn.dataset.days)));
+  });
+}
+
+/* ================================================================
+   INIT
+   ================================================================ */
+function init() {
+  const now = new Date();
+  const fmt = now.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  document.getElementById('last-update').textContent = fmt;
+  document.getElementById('footer-date').textContent = fmt;
+
+  initFilterBar();
+
+  const grid = document.getElementById('clients-grid');
+
+  CLIENTS.forEach(client => {
+    const card = renderCard(client);
+    grid.appendChild(card);
+    loadClientMetrics(client);
+  });
+
+  buildSummary();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
